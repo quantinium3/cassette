@@ -3,8 +3,12 @@
 	"main": "src/index.tsx",
 	"compatibility_date": "2025-06-01",
 	"compatibility_flags": [
-		"global_fetch_strictly_public"
+		"global_fetch_strictly_public",
+		"nodejs_compat"
 	],
+	"secrets": {
+		"required": ["DATABASE_URL"]
+	},
 	"observability": {
 		"enabled": true
 	}
