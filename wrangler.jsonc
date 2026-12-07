@@ -17,7 +17,7 @@
 		"TIMEZONE": "Asia/Kolkata"
 	},
 	"secrets": {
-		"required": ["DATABASE_URL"]
+		"required": ["DATABASE_URL", "WEBHOOK_TOKEN"]
 	},
 	"observability": {
 		"enabled": true

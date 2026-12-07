@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers';
 import { Elysia } from 'elysia';
 import { withDb } from './db';
 import { saveScrobbles, setNowPlaying } from './db/queries/scrobbles';
@@ -21,5 +22,10 @@ export const scrobble = new Elysia({ prefix: '/webscrobble' }).post(
 
 		return { ok: true };
 	},
-	{ body: webScrobblerEvent },
+	{
+		body: webScrobblerEvent,
+		beforeHandle: ({ query, status }) => {
+			if (!env.WEBHOOK_TOKEN || query.token !== env.WEBHOOK_TOKEN) return status(401, { ok: false });
+		},
+	},
 );
