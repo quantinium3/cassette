@@ -1,6 +1,7 @@
 import { Elysia } from 'elysia';
 import { CloudflareAdapter } from 'elysia/adapter/cloudflare-worker';
 import { render } from 'preact-render-to-string';
+import { nowPlayingRoute } from './now-playing';
 import { scrobble } from './scrobble';
 
 const page = () =>
@@ -22,5 +23,5 @@ const page = () =>
 
 export default new Elysia({ adapter: CloudflareAdapter })
 	.get('/', page)
-	.group('/api', (api) => api.use(scrobble))
+	.group('/api', (api) => api.use(scrobble).use(nowPlayingRoute))
 	.compile();

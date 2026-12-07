@@ -1,58 +1,59 @@
-import { Elysia, t } from 'elysia';
+import { Elysia } from 'elysia';
+import { withDb } from './db';
+import { nowPlaying, scrobbles } from './db/schema';
+import { webScrobblerEvent, type Song } from './types';
 
-const optionalText = t.Optional(t.Union([t.String(), t.Null()]));
-
-const song = t.Object({
-	processed: t.Object({
-		track: t.String(),
-		artist: t.String(),
-		album: optionalText,
-		albumArtist: optionalText,
-		duration: t.Optional(t.Union([t.Number(), t.Null()])),
-	}),
-	parsed: t.Object({
-		uniqueID: optionalText,
-		trackArt: optionalText,
-		originUrl: optionalText,
-	}),
-	metadata: t.Object({
-		startTimestamp: t.Number(),
-	}),
+const trackValues = ({ processed, parsed, metadata }: Song) => ({
+	track: processed.track,
+	artist: processed.artist,
+	album: processed.album ?? null,
+	albumArtist: processed.albumArtist ?? null,
+	duration: processed.duration == null ? null : Math.round(processed.duration),
+	trackArt: parsed.trackArt ?? null,
+	originUrl: parsed.originUrl ?? null,
+	uniqueId: parsed.uniqueID ?? null,
+	source: metadata.label ?? null,
 });
 
-const event = t.Union([
-	t.Object({
-		eventName: t.Literal('scrobble'),
-		time: t.Number(),
-		data: t.Object({ song, songs: t.Array(song) }),
-	}),
-	t.Object({
-		eventName: t.Union([t.Literal('nowplaying'), t.Literal('paused'), t.Literal('resumedplaying'), t.Literal('loved')]),
-		time: t.Number(),
-		data: t.Object({ song }),
-	}),
-]);
+const saveScrobbles = (songs: Song[]) =>
+	withDb((db) =>
+		db
+			.insert(scrobbles)
+			.values(
+				songs.map((song) => ({
+					...trackValues(song),
+					trackUrl: song.metadata.trackUrl ?? null,
+					artistUrl: song.metadata.artistUrl ?? null,
+					albumUrl: song.metadata.albumUrl ?? null,
+					isPodcast: song.parsed.isPodcast ?? false,
+					startedAt: new Date(song.metadata.startTimestamp * 1000),
+				})),
+			)
+			.onConflictDoNothing(),
+	);
+
+const setNowPlaying = (song: Song, isPlaying: boolean) => {
+	const values = { ...trackValues(song), isPlaying, updatedAt: new Date() };
+	return withDb((db) => db.insert(nowPlaying).values(values).onConflictDoUpdate({ target: nowPlaying.id, set: values }));
+};
+
 export const scrobble = new Elysia({ prefix: '/webscrobble' }).post(
 	'/',
-	({ body }) => {
+	async ({ body }) => {
 		switch (body.eventName) {
-			case 'nowplaying':
-				console.log(`nowplaying: ${body.data.song.processed.track}`);
-				break;
+			case 'nowplaying': // its just fallbacks to setNowPlaying to true
 			case 'resumedplaying':
+				await setNowPlaying(body.data.song, true);
 				break;
 			case 'paused':
+				await setNowPlaying(body.data.song, false);
 				break;
 			case 'scrobble':
-				for (const { processed } of body.data.songs) {
-					console.log(`scrobble: ${processed.artist} - ${processed.track}`);
-				}
+				await saveScrobbles(body.data.songs);
 				break;
 		}
 
 		return { ok: true };
 	},
-	{
-		body: event,
-	},
+	{ body: webScrobblerEvent },
 );

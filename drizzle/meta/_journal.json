@@ -8,6 +8,13 @@
       "when": 1796645513310,
       "tag": "0000_new_pete_wisdom",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796662313068,
+      "tag": "0001_panoramic_the_call",
+      "breakpoints": true
     }
   ]
 }
