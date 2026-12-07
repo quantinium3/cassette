@@ -38,3 +38,8 @@ export const webScrobblerEvent = t.Union([
 ]);
 
 export type Song = Static<typeof song>;
+
+export const pagination = {
+	page: t.Optional(t.Numeric({ minimum: 1, multipleOf: 1 })),
+	limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100, multipleOf: 1 })),
+};
