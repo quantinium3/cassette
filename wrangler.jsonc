@@ -6,6 +6,13 @@
 		"global_fetch_strictly_public",
 		"nodejs_compat"
 	],
+	"build": {
+		"command": "pnpm run css",
+		"watch_dir": "src"
+	},
+	"assets": {
+		"directory": "./public"
+	},
 	"secrets": {
 		"required": ["DATABASE_URL"]
 	},

@@ -8,12 +8,15 @@
 		"cf-typegen": "wrangler types",
 		"typecheck": "wrangler types && tsc --noEmit",
 		"db:generate": "drizzle-kit generate",
-		"db:migrate": "drizzle-kit migrate"
+		"db:migrate": "drizzle-kit migrate",
+		"css": "tailwindcss -i src/styles.css -o public/styles.css --minify"
 	},
 	"devDependencies": {
+		"@tailwindcss/cli": "^4.3.5",
 		"@types/pg": "^8.23.1",
 		"dotenv": "^18.0.10",
 		"drizzle-kit": "^0.31.11",
+		"tailwindcss": "^4.3.5",
 		"typescript": "^5.5.2",
 		"wrangler": "^4"
 	},

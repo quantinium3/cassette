@@ -11,10 +11,12 @@ const page = () =>
 				<html lang="en">
 					<head>
 						<meta charSet="utf-8" />
+						<meta name="viewport" content="width=device-width, initial-scale=1" />
 						<title>Cassette</title>
+						<link rel="stylesheet" href="/styles.css" />
 					</head>
-					<body>
-						<h1>Hello World</h1>
+					<body class="min-h-screen bg-stone-950 p-8 text-stone-100">
+						<h1 class="text-3xl font-bold">Cassette</h1>
 					</body>
 				</html>,
 			),
