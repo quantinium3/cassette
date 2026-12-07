@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import type { Song } from '../../types';
 import type { Db } from '..';
 import { nowPlaying, scrobbles } from '../schema';
@@ -20,6 +21,12 @@ export const saveScrobbles = (db: Db, songs: Song[]) =>
 		.values(
 			songs.map((song) => ({
 				...trackValues(song),
+				duration:
+					trackValues(song).duration ??
+					sql<number | null>`(select ${scrobbles.duration} from ${scrobbles}
+						where lower(${scrobbles.artist}) = lower(${song.processed.artist}) and lower(${scrobbles.track}) = lower(${song.processed.track})
+							and ${scrobbles.duration} > 0
+						order by ${scrobbles.startedAt} desc limit 1)`,
 				trackUrl: song.metadata.trackUrl,
 				artistUrl: song.metadata.artistUrl,
 				albumUrl: song.metadata.albumUrl,

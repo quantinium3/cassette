@@ -1,32 +1,25 @@
 import { Elysia } from 'elysia';
 import { CloudflareAdapter } from 'elysia/adapter/cloudflare-worker';
-import { render } from 'preact-render-to-string';
+import { withDb } from './db';
 import { listensRoute } from './listens';
 import { nowPlayingRoute } from './now-playing';
+import { getHomeData, Home } from './pages/home';
+import { page } from './pages/layout';
 import { scrobble } from './scrobble';
 import { statsRoute } from './stats';
 import { topRoute } from './top';
-
-const page = () =>
-	new Response(
-		'<!doctype html>' +
-			render(
-				<html lang="en">
-					<head>
-						<meta charSet="utf-8" />
-						<meta name="viewport" content="width=device-width, initial-scale=1" />
-						<title>Cassette</title>
-						<link rel="stylesheet" href="/styles.css" />
-					</head>
-					<body class="min-h-screen bg-stone-950 p-8 text-stone-100">
-						<h1 class="text-3xl font-bold">Cassette</h1>
-					</body>
-				</html>,
-			),
-		{ headers: { 'content-type': 'text/html; charset=utf-8' } },
-	);
+import { themes } from './types';
 
 export default new Elysia({ adapter: CloudflareAdapter })
-	.get('/', page)
+	.get('/', async ({ query, request }) => {
+		const saved = request.headers.get('cookie')?.match(/(?:^|;\s*)theme=([a-z]+)/)?.[1];
+		const picked = themes.find((t) => t.id === query.theme)?.id;
+		const theme = picked ?? themes.find((t) => t.id === saved)?.id ?? 'classic';
+
+		return page(
+			<Home theme={theme} {...await withDb((db) => getHomeData(db, query.period))} />,
+			picked ? { 'set-cookie': `theme=${picked}; Path=/; Max-Age=31536000; SameSite=Lax` } : {},
+		);
+	})
 	.group('/api', (api) => api.use(scrobble).use(nowPlayingRoute).use(listensRoute).use(topRoute).use(statsRoute))
 	.compile();

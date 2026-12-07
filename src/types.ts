@@ -47,3 +47,12 @@ export const pagination = {
 export const period = t.Union([t.Literal('day'), t.Literal('week'), t.Literal('month'), t.Literal('year'), t.Literal('all')]);
 
 export type Period = Static<typeof period>;
+
+export const themes = [
+	{ id: 'classic', label: 'Classic', swatch: '#f59e0b' },
+	{ id: 'midnight', label: 'Midnight', swatch: '#38bdf8' },
+	{ id: 'sakura', label: 'Sakura', swatch: '#f472b6' },
+	{ id: 'forest', label: 'Forest', swatch: '#a3e635' },
+] as const;
+
+export type Theme = (typeof themes)[number]['id'];
