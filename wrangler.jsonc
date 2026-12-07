@@ -13,6 +13,9 @@
 	"assets": {
 		"directory": "./public"
 	},
+	"vars": {
+		"TIMEZONE": "Asia/Kolkata"
+	},
 	"secrets": {
 		"required": ["DATABASE_URL"]
 	},

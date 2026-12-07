@@ -6,13 +6,15 @@ import { within } from './period';
 
 type TopOptions = { period?: Period; page?: number; limit?: number };
 
-const art = sql<
-	string | null
->`(array_agg(${scrobbles.trackArt} order by ${scrobbles.startedAt} desc) filter (where ${scrobbles.trackArt} is not null))[1]`;
-
 export const getTopArtists = (db: Db, { period = 'week', page = 1, limit = 10 }: TopOptions = {}) =>
 	db
-		.select({ artist: scrobbles.artist, art, plays: count() })
+		.select({
+			artist: scrobbles.artist,
+			art: sql<
+				string | null
+			>`(array_agg(${scrobbles.trackArt} order by ${scrobbles.startedAt} desc) filter (where ${scrobbles.trackArt} is not null))[1]`,
+			plays: count(),
+		})
 		.from(scrobbles)
 		.where(within(period))
 		.groupBy(scrobbles.artist)
@@ -24,7 +26,15 @@ export const getTopAlbums = (db: Db, { period = 'week', page = 1, limit = 10 }: 
 	const albumArtist = sql<string>`coalesce(${scrobbles.albumArtist}, ${scrobbles.artist})`;
 
 	return db
-		.select({ album: sql<string>`${scrobbles.album}`, artist: albumArtist, art, plays: count() })
+		.select({
+			album: sql<string>`${scrobbles.album}`,
+			artist: albumArtist,
+			// Artwork from the most recent play that had any.
+			art: sql<
+				string | null
+			>`(array_agg(${scrobbles.trackArt} order by ${scrobbles.startedAt} desc) filter (where ${scrobbles.trackArt} is not null))[1]`,
+			plays: count(),
+		})
 		.from(scrobbles)
 		.where(and(within(period), isNotNull(scrobbles.album), sql`${scrobbles.album} <> ''`))
 		.groupBy(scrobbles.album, albumArtist)
@@ -35,7 +45,15 @@ export const getTopAlbums = (db: Db, { period = 'week', page = 1, limit = 10 }: 
 
 export const getTopTracks = (db: Db, { period = 'week', page = 1, limit = 10 }: TopOptions = {}) =>
 	db
-		.select({ track: scrobbles.track, artist: scrobbles.artist, art, plays: count() })
+		.select({
+			track: scrobbles.track,
+			artist: scrobbles.artist,
+			// Artwork from the most recent play that had any.
+			art: sql<
+				string | null
+			>`(array_agg(${scrobbles.trackArt} order by ${scrobbles.startedAt} desc) filter (where ${scrobbles.trackArt} is not null))[1]`,
+			plays: count(),
+		})
 		.from(scrobbles)
 		.where(within(period))
 		.groupBy(scrobbles.track, scrobbles.artist)
