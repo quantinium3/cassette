@@ -167,3 +167,4 @@ dist
 .wrangler/
 
 public/styles.css
+scripts
