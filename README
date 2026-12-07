@@ -1,0 +1,6 @@
+# Cassette
+
+```sh
+pnpm exec wrangler secret put DATABASE_URL
+pnpm exec wrangler secret put WEBHOOK_TOKEN
+```
