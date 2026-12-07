@@ -5,13 +5,13 @@ import { nowPlaying, scrobbles } from '../schema';
 const trackValues = ({ processed, parsed, metadata }: Song) => ({
 	track: processed.track,
 	artist: processed.artist,
-	album: processed.album ?? null,
-	albumArtist: processed.albumArtist ?? null,
-	duration: processed.duration == null ? null : Math.round(processed.duration),
-	trackArt: parsed.trackArt ?? null,
-	originUrl: parsed.originUrl ?? null,
-	uniqueId: parsed.uniqueID ?? null,
-	source: metadata.label ?? null,
+	album: processed.album,
+	albumArtist: processed.albumArtist,
+	duration: processed.duration === null ? null : Math.round(processed.duration),
+	trackArt: parsed.trackArt,
+	originUrl: parsed.originUrl,
+	uniqueId: parsed.uniqueID,
+	source: metadata.label,
 });
 
 export const saveScrobbles = (db: Db, songs: Song[]) =>
@@ -20,9 +20,9 @@ export const saveScrobbles = (db: Db, songs: Song[]) =>
 		.values(
 			songs.map((song) => ({
 				...trackValues(song),
-				trackUrl: song.metadata.trackUrl ?? null,
-				artistUrl: song.metadata.artistUrl ?? null,
-				albumUrl: song.metadata.albumUrl ?? null,
+				trackUrl: song.metadata.trackUrl,
+				artistUrl: song.metadata.artistUrl,
+				albumUrl: song.metadata.albumUrl,
 				isPodcast: song.parsed.isPodcast ?? false,
 				startedAt: new Date(song.metadata.startTimestamp * 1000),
 			})),

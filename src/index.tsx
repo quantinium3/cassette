@@ -4,6 +4,7 @@ import { render } from 'preact-render-to-string';
 import { listensRoute } from './listens';
 import { nowPlayingRoute } from './now-playing';
 import { scrobble } from './scrobble';
+import { topRoute } from './top';
 
 const page = () =>
 	new Response(
@@ -26,5 +27,5 @@ const page = () =>
 
 export default new Elysia({ adapter: CloudflareAdapter })
 	.get('/', page)
-	.group('/api', (api) => api.use(scrobble).use(nowPlayingRoute).use(listensRoute))
+	.group('/api', (api) => api.use(scrobble).use(nowPlayingRoute).use(listensRoute).use(topRoute))
 	.compile();

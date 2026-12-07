@@ -1,26 +1,26 @@
 import { t, type Static } from 'elysia';
 
-const optionalText = t.Optional(t.Union([t.String(), t.Null()]));
+const nullableText = t.Union([t.String(), t.Null()], { default: null });
 export const song = t.Object({
 	processed: t.Object({
 		track: t.String({ minLength: 1 }),
 		artist: t.String({ minLength: 1 }),
-		album: optionalText,
-		albumArtist: optionalText,
-		duration: t.Optional(t.Union([t.Number(), t.Null()])),
+		album: nullableText,
+		albumArtist: nullableText,
+		duration: t.Union([t.Number(), t.Null()], { default: null }),
 	}),
 	parsed: t.Object({
-		uniqueID: optionalText,
-		trackArt: optionalText,
-		originUrl: optionalText,
-		isPodcast: t.Optional(t.Union([t.Boolean(), t.Null()])),
+		uniqueID: nullableText,
+		trackArt: nullableText,
+		originUrl: nullableText,
+		isPodcast: t.Union([t.Boolean(), t.Null()], { default: null }),
 	}),
 	metadata: t.Object({
 		startTimestamp: t.Number(),
-		label: optionalText,
-		trackUrl: optionalText,
-		artistUrl: optionalText,
-		albumUrl: optionalText,
+		label: nullableText,
+		trackUrl: nullableText,
+		artistUrl: nullableText,
+		albumUrl: nullableText,
 	}),
 });
 
@@ -43,3 +43,7 @@ export const pagination = {
 	page: t.Optional(t.Numeric({ minimum: 1, multipleOf: 1 })),
 	limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100, multipleOf: 1 })),
 };
+
+export const period = t.Union([t.Literal('day'), t.Literal('week'), t.Literal('month'), t.Literal('year'), t.Literal('all')]);
+
+export type Period = Static<typeof period>;
