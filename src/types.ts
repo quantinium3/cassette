@@ -39,6 +39,34 @@ export const webScrobblerEvent = t.Union([
 
 export type Song = Static<typeof song>;
 
+export const listenSubmission = t.Object({
+	listen_type: t.Union([t.Literal('single'), t.Literal('playing_now'), t.Literal('import')]),
+	payload: t.Array(
+		t.Object({
+			listened_at: t.Optional(t.Integer({ minimum: 1 })),
+			track_metadata: t.Object({
+				track_name: t.String({ minLength: 1 }),
+				artist_name: t.String({ minLength: 1 }),
+				release_name: t.Optional(t.String()),
+				additional_info: t.Optional(
+					t.Object({
+						release_artist_name: t.Optional(t.String()),
+						duration: t.Optional(t.Number()),
+						duration_ms: t.Optional(t.Number()),
+						origin_url: t.Optional(t.String()),
+						music_service_name: t.Optional(t.String()),
+						submission_client: t.Optional(t.String()),
+						media_player: t.Optional(t.String()),
+					}),
+				),
+			}),
+		}),
+		{ minItems: 1, maxItems: 1000 },
+	),
+});
+
+export type Listen = Static<typeof listenSubmission>['payload'][number];
+
 export const pagination = {
 	page: t.Optional(t.Numeric({ minimum: 1, multipleOf: 1 })),
 	limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100, multipleOf: 1 })),
