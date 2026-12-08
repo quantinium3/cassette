@@ -1,6 +1,7 @@
 import { Elysia } from 'elysia';
 import { CloudflareAdapter } from 'elysia/adapter/cloudflare-worker';
 import { withDb } from './db';
+import { listenbrainzRoute } from './listenbrainz';
 import { listensRoute } from './listens';
 import { nowPlayingRoute } from './now-playing';
 import { getHomeData, Home } from './pages/home';
@@ -21,5 +22,5 @@ export default new Elysia({ adapter: CloudflareAdapter })
 			picked ? { 'set-cookie': `theme=${picked}; Path=/; Max-Age=31536000; SameSite=Lax` } : {},
 		);
 	})
-	.group('/api', (api) => api.use(scrobble).use(nowPlayingRoute).use(listensRoute).use(topRoute).use(statsRoute))
+	.group('/api', (api) => api.use(scrobble).use(nowPlayingRoute).use(listensRoute).use(topRoute).use(statsRoute).use(listenbrainzRoute))
 	.compile();
