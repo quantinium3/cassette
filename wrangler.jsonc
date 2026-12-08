@@ -19,6 +19,9 @@
 	"secrets": {
 		"required": ["DATABASE_URL", "WEBHOOK_TOKEN"]
 	},
+	"placement": {
+		"region": "aws:ap-southeast-1"
+	},
 	"observability": {
 		"enabled": true
 	}
